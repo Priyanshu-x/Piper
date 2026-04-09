@@ -1,0 +1,25 @@
+# Piper Dashboard Specifics
+dashboard/models/
+dashboard/output/
+dashboard/static/output/
+*.mp3
+*.wav
+
+# OS and IDE
+.DS_Store
+.idea/
+.vscode/
+
+# Python environment
+.venv/
+env/
+venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Temporary
+tmp/
+*.log
+local.readme.md
