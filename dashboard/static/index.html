@@ -20,7 +20,7 @@
       </div>
     </div>
     <div class="header__actions">
-      <button class="btn btn-secondary btn-sm" id="btn-settings" title="Settings">⚙ Settings</button>
+      <button class="btn btn-secondary btn-sm" id="btn-settings" title="Settings">Settings</button>
     </div>
   </header>
 
@@ -35,7 +35,7 @@
       </div>
       <div class="panel__body">
         <div class="search-bar">
-          <span class="search-bar__icon">🔍</span>
+          <span class="search-bar__icon">⌕</span>
           <input type="text" class="search-bar__input" id="voice-search" placeholder="Search voices..." />
         </div>
         <div class="filters">
@@ -52,7 +52,7 @@
         </div>
         <ul class="voice-list" id="voice-list">
           <li class="empty-state">
-            <div class="empty-state__icon">🎤</div>
+            <div class="empty-state__icon">—</div>
             <div class="empty-state__text">Loading voices...</div>
           </li>
         </ul>
@@ -75,7 +75,7 @@
       </div>
 
       <!-- Script Area -->
-      <div class="panel script-area" style="border:none;background:none;box-shadow:none;backdrop-filter:none;">
+      <div class="panel script-area">
         <textarea id="script-input" placeholder="Enter your text or script here. There is no character limit — paste entire books, scripts, articles, or any content you'd like to convert to speech..."></textarea>
         <div class="script-toolbar">
           <span class="char-count" id="char-count">0 characters</span>
@@ -110,7 +110,7 @@
       <!-- Generate Button + Progress -->
       <div class="generate-bar">
         <button class="btn btn-primary" id="btn-generate" disabled>
-          <span id="gen-label">🔊 Generate Speech</span>
+          <span id="gen-label">▶ Generate Speech</span>
         </button>
       </div>
 
@@ -135,7 +135,7 @@
       <div class="panel__body">
         <ul class="file-list" id="file-list">
           <li class="empty-state" id="files-empty">
-            <div class="empty-state__icon">📂</div>
+            <div class="empty-state__icon">—</div>
             <div class="empty-state__text">No files yet. Generate speech to see your audio here.</div>
           </li>
         </ul>

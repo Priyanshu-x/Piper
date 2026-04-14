@@ -107,7 +107,7 @@ function renderVoiceList(voices) {
   if (voices.length === 0) {
     voiceListEl.innerHTML = `
       <li class="empty-state">
-        <div class="empty-state__icon">🔇</div>
+        <div class="empty-state__icon">—</div>
         <div class="empty-state__text">No voices match your filters.</div>
       </li>`;
     voiceCountEl.textContent = '0';
@@ -228,7 +228,7 @@ async function startSynthesis() {
 
   // Disable button, show progress
   btnGenerate.disabled = true;
-  genLabel.textContent = '⏳ Generating...';
+  genLabel.textContent = 'Generating...';
   progressSection.classList.add('active');
   progressFill.style.width = '0%';
   progressPercent.textContent = '0%';
@@ -277,7 +277,7 @@ function pollProgress() {
 
 function resetGenerateUI() {
   btnGenerate.disabled = false;
-  genLabel.textContent = '🔊 Generate Speech';
+  genLabel.textContent = '▶ Generate Speech';
   setTimeout(() => {
     progressSection.classList.remove('active');
   }, 2000);
@@ -297,7 +297,7 @@ function renderFiles(files) {
   if (files.length === 0) {
     fileListEl.innerHTML = `
       <li class="empty-state" id="files-empty">
-        <div class="empty-state__icon">📂</div>
+        <div class="empty-state__icon">—</div>
         <div class="empty-state__text">No files yet. Generate speech to see your audio here.</div>
       </li>`;
     return;
@@ -309,7 +309,7 @@ function renderFiles(files) {
     const li = document.createElement('li');
     li.className = 'file-item';
     li.innerHTML = `
-      <div class="file-item__icon">🎵</div>
+      <div class="file-item__icon">›</div>
       <div class="file-item__info">
         <div class="file-item__name" title="${f.name}">${f.name}</div>
         <div class="file-item__size">${size}</div>
