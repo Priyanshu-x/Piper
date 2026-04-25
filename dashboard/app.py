@@ -42,6 +42,27 @@ logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger("piper-dashboard")
 
 # ---------------------------------------------------------------------------
+# Previews & Localization
+# ---------------------------------------------------------------------------
+_PREVIEWS_DIR = _DEFAULT_OUTPUT_DIR / "previews"
+_PREVIEWS_DIR.mkdir(parents=True, exist_ok=True)
+
+PREVIEW_SENTENCES = {
+    "en": "This is a sample of my voice.",
+    "hi": "यह मेरी आवाज़ का एक नमूना है।",
+    "ne": "यो मेरो आवाजको नमूना हो।",
+    "es": "Esta es una muestra de mi voz.",
+    "fr": "Ceci est un aperçu de ma voix.",
+    "de": "Dies ist eine Vorschau meiner Stimme.",
+    "it": "Questa è un'anteprima della mia voce.",
+    "pt": "Esta é uma amostra da minha voz.",
+    "ru": "Это пример моего голоса.",
+    "zh": "这是我的声音样本。",
+    "ja": "これは私の声のサンプルです。",
+    "default": "Audio preview generated successfully."
+}
+
+# ---------------------------------------------------------------------------
 # In-memory state
 # ---------------------------------------------------------------------------
 
@@ -383,6 +404,55 @@ async def set_save_dir(req: SaveDirRequest):
     p.mkdir(parents=True, exist_ok=True)
     save_directory = str(p.resolve())
     return {"save_directory": save_directory}
+
+
+# ---------------------------------------------------------------------------
+# Previews
+# ---------------------------------------------------------------------------
+
+def sync_preview_synthesis(voice_key: str, voices: dict, preview_file: Path):
+    """Synchronous helper to generate and cache a voice preview."""
+    model_path = download_voice_model(voice_key, voices)
+    from piper import PiperVoice
+    config_path = Path(str(model_path) + ".json")
+    voice = PiperVoice.load(str(model_path), config_path=str(config_path))
+    
+    lang_family = voices[voice_key]["language"]["family"]
+    text = PREVIEW_SENTENCES.get(lang_family, PREVIEW_SENTENCES["default"])
+    
+    audio_chunks = []
+    for chunk in voice.synthesize(text):
+        audio_chunks.append(chunk.audio_int16_bytes)
+    
+    raw_audio = b"".join(audio_chunks)
+    
+    wav_buffer = io.BytesIO()
+    with wave.open(wav_buffer, "wb") as wf:
+        wf.setnchannels(1)
+        wf.setsampwidth(2)
+        wf.setframerate(voice.config.sample_rate)
+        wf.writeframes(raw_audio)
+    
+    from pydub import AudioSegment
+    wav_buffer.seek(0)
+    audio_segment = AudioSegment.from_wav(wav_buffer)
+    audio_segment.export(str(preview_file), format="mp3", bitrate="192k")
+
+
+@app.get("/api/preview/{voice_key}")
+async def get_preview(voice_key: str):
+    """Get a preview audio for a voice, generating and caching it if needed."""
+    preview_file = _PREVIEWS_DIR / f"{voice_key}.mp3"
+    
+    if not preview_file.exists():
+        voices = load_voices()
+        if voice_key not in voices:
+            raise HTTPException(status_code=404, detail="Voice not found.")
+        
+        # Generate in thread to avoid blocking
+        await asyncio.to_thread(sync_preview_synthesis, voice_key, voices, preview_file)
+        
+    return FileResponse(str(preview_file), media_type="audio/mpeg", filename=f"{voice_key}.mp3")
 
 
 # ---------------------------------------------------------------------------

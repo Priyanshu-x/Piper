@@ -32,6 +32,8 @@ let allVoices = [];
 let selectedVoice = null;
 let currentTaskId = null;
 let pollTimer = null;
+let currentPreviewAudio = null;
+let currentPreviewBtn = null;
 
 // ─── DOM refs ─────────────────────────────────────────────────────
 const $ = (sel) => document.querySelector(sel);
@@ -124,7 +126,10 @@ function renderVoiceList(voices) {
 
     const qualityCls = `tag-${v.quality}`;
     li.innerHTML = `
-      <div class="voice-item__name">${v.name}</div>
+      <div class="voice-item__header">
+        <div class="voice-item__name">${v.name}</div>
+        <button class="btn btn-secondary btn-icon voice-preview-btn" title="Preview Voice" data-preview="${v.key}">▶</button>
+      </div>
       <div class="voice-item__meta">
         <span>${v.language_english}</span>
         <span>·</span>
@@ -132,6 +137,12 @@ function renderVoiceList(voices) {
         <span class="voice-item__tag ${qualityCls}">${v.quality}</span>
         ${v.num_speakers > 1 ? `<span class="voice-item__tag tag-medium">${v.num_speakers} speakers</span>` : ''}
       </div>`;
+
+    const previewBtn = li.querySelector('[data-preview]');
+    previewBtn.addEventListener('click', (e) => {
+      e.stopPropagation(); // Don't select the voice just by clicking preview
+      playPreview(v.key, previewBtn);
+    });
 
     li.addEventListener('click', () => selectVoice(v));
     voiceListEl.appendChild(li);
@@ -202,6 +213,39 @@ function selectVoice(voice) {
 
 function updateGenerateButton() {
   btnGenerate.disabled = !selectedVoice || !scriptInput.value.trim();
+}
+
+// ─── Voice Preview ────────────────────────────────────────────────
+function playPreview(voiceKey, btnEl) {
+  // If clicking the same button while playing, stop it
+  if (currentPreviewAudio && !currentPreviewAudio.paused && currentPreviewBtn === btnEl) {
+    currentPreviewAudio.pause();
+    currentPreviewAudio.currentTime = 0;
+    btnEl.textContent = '▶';
+    return;
+  }
+
+  // Stop any currently playing preview
+  if (currentPreviewAudio) {
+    currentPreviewAudio.pause();
+    if (currentPreviewBtn) currentPreviewBtn.textContent = '▶';
+  }
+
+  currentPreviewBtn = btnEl;
+  btnEl.textContent = '⌛'; // Loading state
+  
+  currentPreviewAudio = new Audio(`/api/preview/${encodeURIComponent(voiceKey)}`);
+  
+  currentPreviewAudio.play().then(() => {
+    btnEl.textContent = '■'; // Playing state
+  }).catch(e => {
+    btnEl.textContent = '▶';
+    showToast('Failed to load preview', 'error');
+  });
+
+  currentPreviewAudio.onended = () => {
+    btnEl.textContent = '▶';
+  };
 }
 
 // ─── Synthesis ────────────────────────────────────────────────────

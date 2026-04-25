@@ -319,10 +319,31 @@ body::before {
   box-shadow: 0 0 12px rgba(255, 255, 255, 0.05);
 }
 
+.voice-item__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
 .voice-item__name {
   font-size: 0.9rem;
   font-weight: 600;
   color: var(--text-primary);
+}
+
+.voice-preview-btn {
+  opacity: 0;
+  transform: scale(0.9);
+  transition: opacity var(--transition), transform var(--transition);
+  width: 28px;
+  height: 28px;
+  font-size: 0.75rem;
+}
+
+.voice-item:hover .voice-preview-btn,
+.voice-item.active .voice-preview-btn {
+  opacity: 1;
+  transform: scale(1);
 }
 
 .voice-item__meta {
