@@ -2,8 +2,6 @@
 
 A premium, web-based dashboard for the **Piper neural text-to-speech engine**. This application provides a high-quality interface for generating speech, managing voice catalogs, and organizing audio output.
 
-![Dashboard Preview](file:///C:/Users/himan/.gemini/antigravity/brain/b5520ec1-9d3a-4301-94b9-910ff8101fb8/media__1773840481725.png)
-
 ## 🚀 Key Features
 
 - **MP3 Output Support**: Automatically converts WAV output to high-quality MP3 (192kbps) for better compatibility and smaller file sizes.
